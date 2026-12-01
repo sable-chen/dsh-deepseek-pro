@@ -1,4 +1,4 @@
-name: test
+﻿name: test
 
 on:
   push:
@@ -13,8 +13,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Run unit tests
+      - name: Unit tests
         run: node --test test/sync-core.test.mjs
       - name: Syntax check
         run: |
-          for f in lib/index.js lib/client.js lib/sync/*.js; do node --check "\"; done
+          for f in lib/index.js lib/client.js lib/sync/*.js; do
+            node --check "$f"
+          done
