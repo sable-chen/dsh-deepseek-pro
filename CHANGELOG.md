@@ -1,5 +1,9 @@
 # 版本说明（CHANGELOG）
 
+## 1.1.5（2026-12-01，按标题识别"已同步"）
+- 新增：会话列表除了按 conversationId 匹配映射外，还会**按标题匹配已存在的 DSH 会话**。标题一致但 id 变了（映射被重置/重新导入过）时，行尾显示 已同步 · 同名会话，而不是"未同步"。
+- 该判断每次刷新都从宿主实时取会话标题（sessionQuery.listSessions），所以**重启 DSH 后依然显示已同步**。
+- /sync/status 新增 sessionTitles 字段；宿主处理器改为 async。
 ## 1.1.4（2026-12-01，删除后不再"复活"）
 - 修复（根因）：DSH 把会话的**投影缓存**写在 ~/.dsh/storages/session_projcache/sessions/<id>.json，删掉会话目录后缓存仍在，重启后侧边栏按缓存又把它列出来（显示在「未分组」，点开报 not found）。
 - 修复：删除会话时同步删除该缓存文件。

@@ -1,6 +1,6 @@
 {
   "name": "dsh-deepseek-pro",
-  "version": "1.1.4",
+  "version": "1.1.5",
   "private": true,
   "description": "Independent DeepSeek web app inside DSH: official page with login persistence, history browsing, and manual sync of selected conversations into separate DSH sessions.",
   "keywords": [
