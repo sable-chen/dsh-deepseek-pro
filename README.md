@@ -5,6 +5,7 @@
 - 插件 ID：`deepseek-pro`；两半结构（宿主 Node 半 + 浏览器半），不依赖、也不修改 DSH 自有代码
 - 登录态持久化（升级不重登）、工作区归属、免重启刷新、去重增量、批量同步/取消/重试
 
+> 仓库：https://github.com/sable-chen/dsh-deepseek-pro ｜ 下载安装包：[Releases](https://github.com/sable-chen/dsh-deepseek-pro/releases)
 ## 安装
 
 ```powershell
@@ -30,6 +31,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\install-package.ps1 -Tgz .
 - 数据目录（登录快照/映射/媒体）：`~/.dsh/dsh-deepseek-pro/`（各阶段按需创建）
 - 旧插件源码参考副本：`reference/dsh-webchat-0.8.0/`
 
+> 仓库：https://github.com/sable-chen/dsh-deepseek-pro ｜ 下载安装包：[Releases](https://github.com/sable-chen/dsh-deepseek-pro/releases)
 ## 安装（本地目录）
 
 在 DSH 的「插件」页面选择「添加插件」并指向本项目目录，或：
