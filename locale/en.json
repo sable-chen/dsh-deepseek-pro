@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "DSH DeepSeek Pro",
+    "description": "Opens the official DeepSeek web app inside DSH, keeps the login across restarts, and syncs selected conversations into separate DSH sessions. Independent from the legacy Chat plugin."
+  }
+}

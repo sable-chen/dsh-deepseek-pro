@@ -1,0 +1,8 @@
+node_modules/
+dist/
+*.tgz
+*.log
+backups/
+*.tmp
+.vscode/
+.DS_Store

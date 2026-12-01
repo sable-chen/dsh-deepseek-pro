@@ -1,0 +1,9 @@
+dsh-deepseek-pro
+===============
+
+本项目为独立新实现，不包含旧插件代码。
+
+reference/dsh-webchat-0.8.0/
+  技术参考资料副本，来源：@jaychang1989/dsh-webchat 0.8.0（Apache License 2.0，
+  版权信息见该目录内 LICENSE 与 NOTICE 文件）。仅作 API 用法与兼容性参考，
+  不参与构建、不参与运行。

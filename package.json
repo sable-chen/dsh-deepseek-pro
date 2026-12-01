@@ -1,0 +1,60 @@
+{
+  "name": "dsh-deepseek-pro",
+  "version": "1.1.1",
+  "private": true,
+  "description": "Independent DeepSeek web app inside DSH: official page with login persistence, history browsing, and manual sync of selected conversations into separate DSH sessions.",
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "deepseek",
+    "deepseek-web",
+    "harness-plugin",
+    "plugin"
+  ],
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22",
+    "dsh": ">=0.2.0-rc.2"
+  },
+  "main": "lib/index.js",
+  "exports": {
+    ".": {
+      "default": "./lib/index.js"
+    },
+    "./client": {
+      "default": "./lib/client.js"
+    },
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-sidebar",
+        "@deepseek-ai/dsh-client-shortcuts"
+      ]
+    }
+  },
+  "files": [
+    "lib/**/*.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "docs/",
+    "scripts/check-env.ps1",
+    "scripts/dsp-manage.ps1",
+    "CHANGELOG.md",
+    "NOTICE",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  }
+}

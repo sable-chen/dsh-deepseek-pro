@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "DSH DeepSeek Pro",
+    "description": "在 DSH 内打开 DeepSeek 官方网页，登录状态跨重启保留，并可把选中的历史会话同步到独立的 DSH Session。不依赖旧的 Chat 插件。"
+  }
+}
