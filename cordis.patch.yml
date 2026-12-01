@@ -1,0 +1,8 @@
+# dsh-deepseek-pro bundle patch: inserts the dual-face plugin row into the
+# profile roster. `id` is the profile entry id and stays stable for upgrades.
+# `name` must match the package name verbatim: the host half (exports ".")
+# runs in the host process, and the `dsh.client` declaration in package.json
+# loads the browser half (exports "./client") into the web GUI.
+- insert:
+    - id: deepseek-pro
+      name: dsh-deepseek-pro
