@@ -1,5 +1,9 @@
 # 版本说明（CHANGELOG）
 
+## 1.2.1（2026-12-03，修复"历史加载失败：system/message requires a protected first surface head"）
+- 根因：DSH 要求会话的**第一个 surface 事件必须是受保护的 system/message 头**；导入会话直接从 user/message 开始，DSH 之后一旦追加 system/message（每轮提示词提交都会写一条），整份日志就被判定不可读。
+- 修复：新建会话的导入事件序列改为 	urn/start → step/start → system/message(头) → user/message …；增量追加时不重复写头。
+- 修复：本机已有的 3 个受影响导入会话已按同一规则就地重建（备份为 session.v4.jsonl.zstd.pre-head.bak），doctor 复查「首帧违规 0 / 96」。
 ## 1.2.0（2026-12-01，三类问题一次性收口）
 - **① 同步后落进「未分组」**：写入会话头前先 mkdir -p 目标工作区目录（目录被删/改名不再导致 attach 校验失败）；ttachToWorkspace 改为「最多 3 次尝试 + 每次回查工作区名单」，并把失败原因原样返回；面板行内新增 ⚠ 未挂进工作区：<原因>。
 - **② 删除后重启复活**：删除时同时清理 session_projcache 与 dsh-context/overview-cache.v3 两处缓存；启动清扫也覆盖这两类缓存（之前只清 projcache）。
