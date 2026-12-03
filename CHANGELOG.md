@@ -1,5 +1,8 @@
 # 版本说明（CHANGELOG）
 
+## 1.2.2（2026-12-03，「同名会话」判定改用客户端会话列表）
+- 修复：新版 DSH 的 sessionQuery.listSessions() 返回 { header: { id, cwd } } 记录，不再直接带 title，导致插件侧标题索引恒为空、「已同步 · 同名会话」永不显示。
+- 修复：标题索引改为**以客户端会话 store 为主**（侧边栏同源，标题一定存在），宿主列表作为补充。
 ## 1.2.1（2026-12-03，修复"历史加载失败：system/message requires a protected first surface head"）
 - 根因：DSH 要求会话的**第一个 surface 事件必须是受保护的 system/message 头**；导入会话直接从 user/message 开始，DSH 之后一旦追加 system/message（每轮提示词提交都会写一条），整份日志就被判定不可读。
 - 修复：新建会话的导入事件序列改为 	urn/start → step/start → system/message(头) → user/message …；增量追加时不重复写头。
