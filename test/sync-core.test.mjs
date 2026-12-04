@@ -91,21 +91,23 @@ test('buildImportEvents: turn brackets cover every shape', () => {
   const rec = (role, index) => normalizeDeepSeekMessage({ role, content: 'x' }, index)
   // normal pair
   const pair = buildImportEvents([rec('user', 0), rec('assistant', 1)], 'c1')
-  assert.deepEqual(pair.map((e) => e[0]), ['turn/start', 'step/start', 'user/message', 'assistant/message', 'step/end', 'turn/end'])
+  // The first surface event is the protected system head DSH requires.
+  assert.deepEqual(pair.map((e) => e[0]), ['turn/start', 'step/start', 'system/message', 'user/message', 'assistant/message', 'step/end', 'turn/end'])
   assert.equal(pair[2][2].surfaceOp, 'append')
   assert.equal(pair[3][2].surfaceOp, 'append')
-  assert.equal(pair[3][1].stream.length, 0, 'empty stream allowed')
+  assert.equal(pair[4][2].surfaceOp, 'append')
+  assert.equal(pair[4][1].stream.length, 0, 'empty stream allowed')
   // two users in a row: first turn closes before the second opens
   const twoUsers = buildImportEvents([rec('user', 0), rec('user', 1), rec('assistant', 2)], 'c2')
   assert.deepEqual(twoUsers.map((e) => e[0]),
-    ['turn/start', 'step/start', 'user/message', 'step/end', 'turn/end',
+    ['turn/start', 'step/start', 'system/message', 'user/message', 'step/end', 'turn/end',
      'turn/start', 'step/start', 'user/message', 'assistant/message', 'step/end', 'turn/end'])
-  // leading assistant gets its own bracket
+  // leading assistant gets its own bracket (and the head)
   const leading = buildImportEvents([rec('assistant', 0)], 'c3')
-  assert.deepEqual(leading.map((e) => e[0]), ['turn/start', 'step/start', 'assistant/message', 'step/end', 'turn/end'])
+  assert.deepEqual(leading.map((e) => e[0]), ['turn/start', 'step/start', 'system/message', 'assistant/message', 'step/end', 'turn/end'])
   // trailing user closes at the end
   const trailing = buildImportEvents([rec('user', 0)], 'c4')
-  assert.deepEqual(trailing.map((e) => e[0]), ['turn/start', 'step/start', 'user/message', 'step/end', 'turn/end'])
+  assert.deepEqual(trailing.map((e) => e[0]), ['turn/start', 'step/start', 'system/message', 'user/message', 'step/end', 'turn/end'])
   // deterministic ids
   assert.equal(messageIdOf('c1', 0), messageIdOf('c1', 0))
   assert.notEqual(messageIdOf('c1', 0), messageIdOf('c1', 1))
