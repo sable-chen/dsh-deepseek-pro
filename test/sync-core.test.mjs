@@ -11,6 +11,7 @@ import { existsSync, readFileSync, writeFileSync, rmSync, mkdtempSync } from 'no
 
 import { sha256, fingerprintOf, isSynced } from '../lib/sync/fingerprint.js'
 import { normalizeDeepSeekMessage, buildImportEvents, messageIdOf } from '../lib/sync/normalize.js'
+import { parseCustomer, duplicateCustomers, contentText } from '../lib/bindings.js'
 import { loadMappings, saveMappings, entryOf, putEntry, recordSync } from '../lib/sync/mapping-store.js'
 import { createSerialQueue } from '../lib/sync/queue.js'
 
@@ -214,4 +215,21 @@ test('fingerprint: identical text is stable, different role differs', () => {
   const c = fingerprintOf({ role: 'assistant', blocks: [{ type: 'text', text: '同一句' }] })
   assert.equal(a, b)
   assert.notEqual(a, c)
+})
+
+test('bindings: 客户名解析、内容块取文、重复绑定检测', () => {
+  assert.equal(parseCustomer('客户：储银萍\n你好'), '储银萍')
+  assert.equal(parseCustomer('  客户: 李云利  '), '李云利')
+  assert.equal(parseCustomer('客户：未知'), '')
+  assert.equal(parseCustomer('萍姐最近怎么样'), '')
+  assert.equal(parseCustomer(undefined), '')
+  assert.equal(contentText([{ type: 'text', text: '客户：张三' }, { type: 'file' }]), '客户：张三')
+  assert.equal(contentText('客户：李四'), '客户：李四')
+  assert.deepEqual(duplicateCustomers([
+    { sessionId: 'a', customer: '储银萍' },
+    { sessionId: 'b', customer: '储银萍' },
+    { sessionId: 'c', customer: '李云利' },
+    { sessionId: 'd', customer: '' },
+  ]), { 储银萍: ['a', 'b'] })
+  assert.deepEqual(duplicateCustomers([{ sessionId: 'a', customer: '甲' }]), {})
 })
