@@ -114,6 +114,22 @@ test('buildImportEvents: turn brackets cover every shape', () => {
   assert.notEqual(messageIdOf('c1', 0), messageIdOf('c1', 1))
 })
 
+test('buildImportEvents: protected system head matches the open turn', () => {
+  const rec = (role, index) => normalizeDeepSeekMessage({ role, content: 'x' }, index)
+  const events = buildImportEvents([rec('user', 0), rec('assistant', 1), rec('user', 2), rec('assistant', 3)], 'c9')
+  let openTurn = null
+  let openStep = null
+  for (const [type, data] of events) {
+    if (type === 'turn/start') openTurn = data.turn
+    if (type === 'step/start') openStep = data.step
+    if (type === 'system/message') {
+      assert.equal(data.turn, openTurn, 'system/message turn must match the open turn')
+      assert.equal(data.step, openStep, 'system/message step must match the open step')
+    }
+    if (type === 'turn/end') { openTurn = null; openStep = null }
+  }
+  assert.equal(events.filter(([type]) => type === 'system/message').length, 1, 'only one protected head per import')
+})
 test('mapping-store: roundtrip, corrupt file, validation, recordSync', () => {
   const dir = mkdtempSync(join(tmpdir(), 'dsp-map-'))
   const file = join(dir, 'mappings.json')

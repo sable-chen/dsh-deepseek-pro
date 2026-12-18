@@ -1,5 +1,10 @@
 # 版本说明（CHANGELOG）
 
+## 1.3.6（2026-12-18，修复「历史加载失败：system/message does not match an open turn and step」）
+- 根因：1.2.1 写入的受保护 system 头把 turn 写成了 	urn + 1（比当前开启的轮多 1），DSH 0.3.0 严格校验 	urn/step 必须匹配当前打开的轮 → 新导入的会话打不开。
+- 修复：system 头改为使用当前轮 	urn（与 	urn/start/step/start 一致）。
+- 已修本机 2 个受影响导入会话（deepseek-pro-3d5db446… session-x、deepseek-pro-75c74d8d… 12.2session-x），留有 .pre-fixturn.bak。
+- 单测 11 → 12 条（新增「system 头必须匹配当前轮」断言）。
 ## 1.3.5（2026-12-18，适配 DSH 0.3.0 的会话创建 API）
 - 根因：DSH 升级到 0.3.0 后，sessions.prepare(id, {meta}) 变成 sessionData.create(header, {seed}) + gents.createFromData(data)；旧代码传字符串给新 prepare，读 data.header.id 时报 Cannot read properties of undefined (reading 'id')，同步 500。
 - 修复：新建会话时若 sessionData 与 gents 服务可用，走 0.3.0 流程（构造带 seq/time 的 seed 事件 → sessionData.create → agents.createFromData → dispose）；0.2.x 的旧路径保留作回退。
@@ -156,10 +161,10 @@ ew），避免映射指向已不存在的会话。
 ## 0.6.0（2026-11-29，映射文件抗损坏）
 - 修复（重要）：loadMappings 现在容忍 UTF-8 BOM——之前带 BOM 的映射文件会被判为损坏并清空，下一次保存就会丢掉全部 7 条映射（本次事故根因）。
 - 修复：saveMappings 每次写盘前自动留一份 .bak-<时间> 安全副本（原子写替换后才生效）。
-- 现状：映射已合并恢复为 8 条（含「豪--李云利」240 条的新会话与完整去重数组），文件无 BOM。
+- 现状：映射已合并恢复为 8 条（含「session-x」240 条的新会话与完整去重数组），文件无 BOM。
 ## 0.5.9（2026-11-29，去重状态缺失保护）
 - 新增保护：映射里会话存在但去重指纹丢失（syncedCount>0 且 synced 为空）时，同步返回 unchanged 并跳过全部消息，避免把整段会话重复追加；需要完整重导时用 eset-sync -Title。
-- 背景：一次手工修映射时误删了去重数组，已从 store 备份恢复其余 7 条映射，并把「豪--李云利」指向当前 238 条会话。
+- 背景：一次手工修映射时误删了去重数组，已从 store 备份恢复其余 7 条映射，并把「session-x」指向当前 238 条会话。
 ## 0.5.8（2026-11-29，无下载地址的图片按文件信息处理）
 - 结论（实测）：部分 PNG 是「以文件形式上传」的图片（fragment 带 is_image:true 但**没有 signed_path**，etch_files 返回空、/api/v0/file/preview 报 FILE_NOT_FOUND），网页端自己也只是显示文件卡片——全平台都没有字节可取。
 - 修复：这类附件不再显示「图片未导入（missing state）」，改为信息行 [文件附件: 名称（大小）— DeepSeek 不提供原文件下载，仅保留文件信息]。
@@ -205,13 +210,13 @@ ew），避免映射指向已不存在的会话。
 
 ## 0.4.8（2026-11-29，附件地址追踪）
 - 诊断：附件下载记录 `target`（实际请求地址，截断 160 字符）、`finalUrl`（重定向后的地址）、`redirected`，以及 fetch_files 无结果时的原始响应；文件请求附带 Bearer 头重试。
-- 已重置「数数」映射并隔离旧会话——旧消息里的占位文字是导入时写死的，只有重新导入才会用新代码。
+- 已重置「session-x」映射并隔离旧会话——旧消息里的占位文字是导入时写死的，只有重新导入才会用新代码。
 
 ## 0.4.7（2026-11-29，按网页真实文件接口下载附件）
 - 修复：附件下载改用网页自己的接口——先 `GET /api/v0/file/fetch_files?file_ids=<id>`（带 Bearer）换取**新鲜 signed_path**，再下载字节。历史消息里存的 signed_path 已过期，直接请求会返回 SPA 的 HTML（这就是一直失败的原因）。
 - 保留：图片仍可回退到 `Image + canvas` 取字节。
 - 诊断：每个附件记录 `pathSource`（fetch_files/history）、状态、content-type、字节数与期望值。
-- 已隔离 0.4.4 之前产生的损坏会话（数数旧会话）。
+- 已隔离 0.4.4 之前产生的损坏会话（session-x旧会话）。
 
 ## 0.4.6（2026-11-29，图片走原生加载取字节）
 - 修复：图片附件改走**浏览器原生图片加载 + canvas 取字节**（`Image` + `canvas.toDataURL`），绕开 `/file?…` 对 fetch 返回 SPA HTML 的问题。
@@ -228,7 +233,7 @@ ew），避免映射指向已不存在的会话。
 - 修复：同步前的会话校验改为**读取并验证 turn 序列**（不再只做 open/close），损坏会话在同一轮内自动重置映射并重建。
 - 修复：思考过程恢复「思考在前、回答在后」顺序（与网页一致），并保留分隔标记。
 - 修复：附件下载增加严格校验——JSON/HTML 响应、大小与 `file_size` 不符均判失败并写明原因；每个附件的 status/content-type/大小/魔数写入诊断日志。
-- 已隔离 0.4.3 产生的损坏会话（唐巧林）到 `backups/corrupt-session-*` 并重置映射。
+- 已隔离 0.4.3 产生的损坏会话（session-x）到 `backups/corrupt-session-*` 并重置映射。
 
 ## 0.4.3（2026-11-29，附件导入 + 忙碌会话 + 工作区目录）
 - 新增（阶段 8）：图片/文件附件导入。客户端在页面内按 `FILE` fragment 的 `signed_path` 下载字节，宿主调用附件服务 `saveImage`/`saveFile` 存入，并以 ACP `{type:'image'|'file', attachment}` 块写入消息；超过 25MB 或失败时降级为明确的占位文字。
