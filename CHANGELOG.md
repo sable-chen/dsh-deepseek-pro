@@ -1,5 +1,9 @@
 # 版本说明（CHANGELOG）
 
+## 1.3.5（2026-12-18，适配 DSH 0.3.0 的会话创建 API）
+- 根因：DSH 升级到 0.3.0 后，sessions.prepare(id, {meta}) 变成 sessionData.create(header, {seed}) + gents.createFromData(data)；旧代码传字符串给新 prepare，读 data.header.id 时报 Cannot read properties of undefined (reading 'id')，同步 500。
+- 修复：新建会话时若 sessionData 与 gents 服务可用，走 0.3.0 流程（构造带 seq/time 的 seed 事件 → sessionData.create → agents.createFromData → dispose）；0.2.x 的旧路径保留作回退。
+- 同步错误现在会写入 ~/.dsh/dsh-deepseek-pro/sync-error.log 便于诊断。
 ## 1.3.4（2026-12-17，彻底解决登录态被 null 覆盖的循环）
 - 1.3.3 的 hasUserToken 判断改为解析 JSON 看 alue 是否非空（更严格）；每次保存前都写 session.json.bak。
 - restore 路由不再把 userToken: {value:null} 种回页面（否则页面被"恢复"成未登录并再次保存 null，形成自锁循环）。
